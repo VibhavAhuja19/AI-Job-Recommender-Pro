@@ -5,6 +5,10 @@
 ![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.28.0-red.svg)
 ![Groq](https://img.shields.io/badge/Groq-LLM-orange.svg)
+![OpenAI](https://img.shields.io/badge/OpenAI-LLM-blue.svg)
+![Gemni](https://img.shields.io/badge/Gemni-LLM-green.svg)
+![Anthropic](https://img.shields.io/badge/Anthropic-LLM-pink.svg)
+![MCP](https://img.shields.io/badge/MCP-purple.svg)
 ![Apify](https://img.shields.io/badge/Apify-Scraper-purple.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
@@ -12,7 +16,6 @@
 
 **An AI-powered career navigator that analyzes your resume and finds the perfect job matches across multiple platforms**
 
-[Demo](#) · [Report Bug](#) · [Request Feature](#)
 
 </div>
 
@@ -97,7 +100,7 @@
 graph TB
     A[User Uploads Resume] --> B[Streamlit Frontend]
     B --> C[PyMuPDF Text Extraction]
-    C --> D[Groq LLM Analysis]
+    C --> D[LLM Analysis]
     D --> E[Resume Summary]
     D --> F[Skill Gaps]
     D --> G[Career Roadmap]
