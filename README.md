@@ -8,7 +8,7 @@
 ![OpenAI](https://img.shields.io/badge/OpenAI-LLM-blue.svg)
 ![Gemni](https://img.shields.io/badge/Gemni-LLM-green.svg)
 ![Anthropic](https://img.shields.io/badge/Anthropic-LLM-pink.svg)
-![MCP](https://img.shields.io/badge/MCP-purple.svg)
+![MCP](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-yellow.svg)
 ![Apify](https://img.shields.io/badge/Apify-Scraper-purple.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
