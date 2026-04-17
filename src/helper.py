@@ -23,7 +23,7 @@ def extract_text_from_pdf(uploaded_file):
     return text
 
 
-def ask_groq(prompt, max_tokens=500):
+def ask_groq(prompt, max_tokens=1000):
     response = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[

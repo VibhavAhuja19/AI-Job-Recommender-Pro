@@ -35,7 +35,7 @@ def fetch_naukri_jobs(search_query, location = "india", rows=60):
     return jobs
 
 
-def fetch_indeed_jobs(search_query, location="Noida", country="IN", rows=100):
+def fetch_indeed_jobs(search_query, location="Noida", country="in", rows=100):
     run_input = {
         "position": search_query,
         "maxItemsPerSearch": max(rows, 10),
@@ -45,6 +45,6 @@ def fetch_indeed_jobs(search_query, location="Noida", country="IN", rows=100):
         "saveOnlyUniqueItems": True,
         "followApplyRedirects": False,
     }
-    run = apify_client.actor("hMvNSpz3JnHgl5jkh").call(run_input=run_input)
+    run = apify_client.actor("qA8rz8tR61HdkfTBL").call(run_input=run_input)
     jobs = list(apify_client.dataset(run["defaultDatasetId"]).iterate_items())
     return jobs

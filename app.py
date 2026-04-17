@@ -1,107 +1,8 @@
-# import streamlit as st
-# from src.helper import extract_text_from_pdf, ask_groq
-# from src.job_api import fetch_linkedin_jobs, fetch_naukri_jobs, fetch_indeed_jobs
-
-# st.set_page_config(page_title="Job Recommender", layout="wide")
-# st.title("📄AI Job Recommender")
-# st.markdown("Upload your resume and get job recommendations based on your skills and experience from LinkedIn, Naukri and Indeed.")
-
-# uploaded_file = st.file_uploader("Upload your resume (PDF)", type=["pdf"])
-
-# if uploaded_file:
-#     with st.spinner("Extracting text from your resume..."):
-#         resume_text = extract_text_from_pdf(uploaded_file)
-
-#     with st.spinner("Summarizing your resume..."):
-#         summary = ask_groq(f"Summarize this resume highlighting the skills, edcucation, and experience: \n\n{resume_text}", max_tokens=500)
-
-#     with st.spinner("Finding skill Gaps..."):
-#         gaps = ask_groq(f"Analyze this resume and highlight missing skills, certifications, and experiences needed for better job opportunities: \n\n{resume_text}", max_tokens=400)
-
-#     with st.spinner("Creating Future Roadmap..."):
-#         roadmap = ask_groq(f"Based on this resume, suggest a future roadmap to improve this person's career prospects (Skill to learn, certification needed, industry exposure): \n\n{resume_text}", max_tokens=400)
-
-#     st.markdown("---")
-#     st.header("📑 Resume Summary")
-#     st.markdown(f"<div style='background-color: #000000; padding: 15px; border-radius: 10px; font-size:16px; color:white;'>{summary}</div>", unsafe_allow_html=True)
-
-#     st.markdown("---")
-#     st.header("🛠️ Skill Gaps & Missing Areas")
-#     st.markdown(f"<div style='background-color: #000000; padding: 15px; border-radius: 10px; font-size:16px; color:white;'>{gaps}</div>", unsafe_allow_html=True)
-
-#     st.markdown("---")
-#     st.header("🚀 Future Roadmap & Preparation Strategy")
-#     st.markdown(f"<div style='background-color: #000000; padding: 15px; border-radius: 10px; font-size:16px; color:white;'>{roadmap}</div>", unsafe_allow_html=True)
-
-#     st.success("✅ Analysis Completed Successfully!")
-
-#     if st.button("🔎 Get Job Recommendations"):
-#         with st.spinner("Extracting job keywords from resume..."):
-#             keywords = ask_groq(
-#                 f"Based on this resume summary, suggest the best job titles and keywords for searching jobs. Give a comma-separated list only, no explanation.\n\nSummary: {summary}",
-#                 max_tokens=100
-#             )
-#             search_keywords_clean = keywords.replace("\n", "").strip()
-
-#         st.success(f"Extracted Job Keywords: {search_keywords_clean}")
-
-#         with st.spinner("Fetching jobs from LinkedIn..."):
-#             linkedin_jobs = fetch_linkedin_jobs(search_keywords_clean, rows=60)
-
-#         with st.spinner("Fetching jobs from Naukri..."):
-#             naukri_jobs = fetch_naukri_jobs(search_keywords_clean, rows=60)
-
-#         with st.spinner("Fetching jobs from Indeed..."):
-#             indeed_jobs = fetch_indeed_jobs(search_keywords_clean, rows=100)
-
-#         # LinkedIn Jobs
-#         st.markdown("---")
-#         st.header("💼 Top LinkedIn Jobs")
-#         if linkedin_jobs:
-#             st.subheader("🔍 Raw Job Data (Debug)")
-#             st.json(linkedin_jobs[0])
-#             for job in linkedin_jobs:
-#                 st.markdown(f"**{job.get('title')}** at *{job.get('companyName')}*")
-#                 st.markdown(f"- 📍 {job.get('location')}")
-#                 st.markdown(f"- 🔗 [View Job]({job.get('link')})")
-#                 st.markdown("---")
-#         else:
-#             st.warning("No LinkedIn jobs found.")
-
-#         # Naukri Jobs
-#         st.markdown("---")
-#         st.header("💼 Top Naukri Jobs (India)")
-#         if naukri_jobs:
-#             st.subheader("🔍 Raw Job Data (Debug)")
-#             st.json(naukri_jobs[0])
-#             for job in naukri_jobs:
-#                 st.markdown(f"**{job.get('title')}** at *{job.get('companyName')}*")
-#                 st.markdown(f"- 📍 {job.get('location')}")
-#                 st.markdown(f"- 💼 {job.get('jobType', 'N/A').title()} | 💰 {job.get('salary', 'N/A')}")
-#                 st.markdown(f"- 🔗 [View Job]({job.get('jdURL')})")
-#                 st.markdown("---")
-#         else:
-#             st.warning("No Naukri jobs found.")
-
-#         # Indeed Jobs
-#         st.markdown("---")
-#         st.header("💼 Top Indeed Jobs")
-#         if indeed_jobs:
-#             st.subheader("🔍 Raw Job Data (Debug)")
-#             st.json(indeed_jobs[0])
-#             for job in indeed_jobs:
-#                 st.markdown(f"**{job.get('positionName')}** at *{job.get('company')}*")
-#                 st.markdown(f"- 📍 {job.get('location')}")
-#                 st.markdown(f"- 💰 {job.get('salary', 'N/A')}")
-#                 st.markdown(f"- 🔗 [View Job]({job.get('url')})")
-#                 st.markdown("---")
-#         else:
-#             st.warning("No Indeed jobs found.")
-
 import streamlit as st
 from src.helper import extract_text_from_pdf, ask_groq
 from src.job_api import fetch_linkedin_jobs, fetch_naukri_jobs, fetch_indeed_jobs
 import time
+from io import BytesIO
 
 # Page configuration
 st.set_page_config(
@@ -176,6 +77,23 @@ st.markdown("""
         0% { box-shadow: 0 0 10px rgba(255,0,110,0.5); }
         50% { box-shadow: 0 0 20px rgba(255,0,110,0.8); }
         100% { box-shadow: 0 0 10px rgba(255,0,110,0.5); }
+    }
+    
+    /* Style for link buttons to match neon button design */
+    .stLinkButton button {
+        background: linear-gradient(45deg, #ff006e, #8338ec) !important;
+        border: none !important;
+        color: white !important;
+        padding: 8px 20px !important;
+        border-radius: 50px !important;
+        font-weight: bold !important;
+        transition: all 0.3s ease !important;
+        width: 100% !important;
+    }
+    
+    .stLinkButton button:hover {
+        transform: scale(1.05) !important;
+        box-shadow: 0 0 20px rgba(255,0,110,0.5) !important;
     }
     
     /* Animated job card */
@@ -401,6 +319,14 @@ with st.sidebar:
     
     stats_placeholder = st.empty()
 
+# Helper function to safely get job fields
+def get_job_field(job, *keys, default="N/A"):
+    """Safely get a field from job dictionary with multiple possible keys"""
+    for key in keys:
+        if key in job and job[key]:
+            return job[key]
+    return default
+
 # Main content
 if selected == "🏠 Home":
     # Hero section with typing animation
@@ -497,7 +423,6 @@ elif selected == "📄 Resume Analysis":
                 progress_placeholder.empty()
                 
                 # Create a BytesIO object from the stored content
-                from io import BytesIO
                 pdf_file = BytesIO(st.session_state['resume_file'])
                 
                 # Extract text
@@ -507,17 +432,17 @@ elif selected == "📄 Resume Analysis":
                 col1, col2, col3 = st.columns(3)
                 with col1:
                     with st.spinner("📝 Extracting information..."):
-                        st.session_state['summary'] = ask_groq(f"Summarize this resume highlighting skills, education, and experience in a professional manner: \n\n{st.session_state['resume_text']}", max_tokens=500)
+                        st.session_state['summary'] = ask_groq(f"Summarize this resume highlighting skills, education, and experience in a professional manner: \n\n{st.session_state['resume_text']}", max_tokens=1000)
                         st.success("✅ Extraction complete")
                 
                 with col2:
                     with st.spinner("🔍 Identifying gaps..."):
-                        st.session_state['gaps'] = ask_groq(f"Analyze this resume and provide detailed missing skills and certifications: \n\n{st.session_state['resume_text']}", max_tokens=400)
+                        st.session_state['gaps'] = ask_groq(f"Analyze this resume and provide detailed missing skills and certifications: \n\n{st.session_state['resume_text']}", max_tokens=1000)
                         st.success("✅ Gap analysis complete")
                 
                 with col3:
                     with st.spinner("🗺️ Creating roadmap..."):
-                        st.session_state['roadmap'] = ask_groq(f"Based on this resume, suggest a comprehensive future roadmap: \n\n{st.session_state['resume_text']}", max_tokens=400)
+                        st.session_state['roadmap'] = ask_groq(f"Based on this resume, suggest a comprehensive future roadmap: \n\n{st.session_state['resume_text']}", max_tokens=1000)
                         st.success("✅ Roadmap created")
         
         # Display results in animated cards
@@ -570,7 +495,6 @@ elif selected == "🔍 Job Search":
     if st.session_state['resume_uploaded'] and st.session_state['resume_file']:
         # Get resume text from session state or extract if needed
         if st.session_state['resume_text'] is None:
-            from io import BytesIO
             pdf_file = BytesIO(st.session_state['resume_file'])
             st.session_state['resume_text'] = extract_text_from_pdf(pdf_file)
         
@@ -613,7 +537,7 @@ elif selected == "🔍 Job Search":
             search_progress.empty()
             status_text.empty()
             
-            # Display results with animation
+            # Display results
             st.markdown("---")
             st.markdown("<h2 class='gradient-text' style='text-align: center;'>💼 Your Personalized Job Matches</h2>", unsafe_allow_html=True)
             
@@ -621,67 +545,97 @@ elif selected == "🔍 Job Search":
             tab1, tab2, tab3 = st.tabs(["💼 LinkedIn", "🇮🇳 Naukri", "🌎 Indeed"])
             
             with tab1:
-                if linkedin_jobs:
+                if linkedin_jobs and len(linkedin_jobs) > 0:
                     for idx, job in enumerate(linkedin_jobs[:15]):
-                        st.markdown(f"""
-                        <div class='job-card-3d' style='animation-delay: {idx * 0.1}s'>
-                            <div style='display: flex; justify-content: space-between; align-items: center;'>
-                                <h3 style='color: #0077b5;'>{job.get('title', 'N/A')}</h3>
-                                <span style='background: #0077b5; color: white; padding: 5px 10px; border-radius: 10px; font-size: 12px;'>LinkedIn</span>
+                        title = get_job_field(job, 'title', 'positionName', 'jobTitle')
+                        company = get_job_field(job, 'companyName', 'company', 'company_name')
+                        location = get_job_field(job, 'location', 'jobLocation', 'address')
+                        job_url = get_job_field(job, 'jobUrl', 'link', 'url', 'applyUrl')
+                        salary = get_job_field(job, 'salary', 'compensation', 'pay')
+                        posted_time = get_job_field(job, 'postedTime', 'datePosted', 'publishedAt')
+                        
+                        # Display job card
+                        with st.container():
+                            st.markdown(f"""
+                            <div class='job-card-3d' style='animation-delay: {idx * 0.1}s; padding: 20px; border-radius: 15px; background: white; margin-bottom: 15px;'>
+                                <div style='display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;'>
+                                    <h3 style='color: #0077b5; margin: 0;'>{title}</h3>
+                                    <span style='background: #0077b5; color: white; padding: 5px 10px; border-radius: 10px; font-size: 12px;'>LinkedIn</span>
+                                </div>
+                                <p><strong>🏢 Company:</strong> {company}</p>
+                                <p><strong>📍 Location:</strong> {location}</p>
+                                {f'<p><strong>💰 Salary:</strong> {salary}</p>' if salary and salary != "N/A" else ''}
+                                {f'<p><strong>📅 Posted:</strong> {posted_time}</p>' if posted_time and posted_time != "N/A" else ''}
                             </div>
-                            <p><strong>🏢 Company:</strong> {job.get('companyName', 'N/A')}</p>
-                            <p><strong>📍 Location:</strong> {job.get('location', 'N/A')}</p>
-                            <a href="{job.get('link', '#')}" target="_blank">
-                                <button class='neon-button' style='width: auto; padding: 8px 20px; margin-top: 10px;'>
-                                    Apply Now →
-                                </button>
-                            </a>
-                        </div>
-                        """, unsafe_allow_html=True)
+                            """, unsafe_allow_html=True)
+                            
+                            # Use Streamlit's native link button
+                            if job_url and job_url != "N/A":
+                                st.link_button("🔗 Apply Now →", job_url, use_container_width=True)
+                            st.divider()
                 else:
                     st.warning("No jobs found on LinkedIn. Try different keywords!")
+                    st.info("💡 Tip: Try using more specific keywords or check your API configuration.")
             
             with tab2:
-                if naukri_jobs:
+                if naukri_jobs and len(naukri_jobs) > 0:
                     for idx, job in enumerate(naukri_jobs[:15]):
-                        st.markdown(f"""
-                        <div class='job-card-3d' style='animation-delay: {idx * 0.1}s'>
-                            <div style='display: flex; justify-content: space-between; align-items: center;'>
-                                <h3 style='color: #ff6b35;'>{job.get('title', 'N/A')}</h3>
-                                <span style='background: #ff6b35; color: white; padding: 5px 10px; border-radius: 10px; font-size: 12px;'>Naukri</span>
+                        title = get_job_field(job, 'title', 'jobTitle', 'position')
+                        company = get_job_field(job, 'companyName', 'company', 'employer')
+                        location = get_job_field(job, 'location', 'jobLocation', 'city')
+                        job_url = get_job_field(job, 'jdURL', 'url', 'link')
+                        salary = get_job_field(job, 'salary', 'salaryRange', 'pay')
+                        job_type = get_job_field(job, 'jobType', 'employmentType', 'type')
+                        
+                        # Display job card
+                        with st.container():
+                            st.markdown(f"""
+                            <div class='job-card-3d' style='animation-delay: {idx * 0.1}s; padding: 20px; border-radius: 15px; background: white; margin-bottom: 15px;'>
+                                <div style='display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;'>
+                                    <h3 style='color: #ff6b35; margin: 0;'>{title}</h3>
+                                    <span style='background: #ff6b35; color: white; padding: 5px 10px; border-radius: 10px; font-size: 12px;'>Naukri</span>
+                                </div>
+                                <p><strong>🏢 Company:</strong> {company}</p>
+                                <p><strong>📍 Location:</strong> {location}</p>
+                                {f'<p><strong>💰 Salary:</strong> {salary}</p>' if salary and salary != "N/A" else ''}
+                                {f'<p><strong>💼 Type:</strong> {job_type}</p>' if job_type and job_type != "N/A" else ''}
                             </div>
-                            <p><strong>🏢 Company:</strong> {job.get('companyName', 'N/A')}</p>
-                            <p><strong>📍 Location:</strong> {job.get('location', 'N/A')}</p>
-                            <p><strong>💰 Salary:</strong> {job.get('salary', 'Not specified')}</p>
-                            <a href="{job.get('jdURL', '#')}" target="_blank">
-                                <button class='neon-button' style='width: auto; padding: 8px 20px; margin-top: 10px;'>
-                                    Apply Now →
-                                </button>
-                            </a>
-                        </div>
-                        """, unsafe_allow_html=True)
+                            """, unsafe_allow_html=True)
+                            
+                            # Use Streamlit's native link button
+                            if job_url and job_url != "N/A":
+                                st.link_button("🔗 Apply Now →", job_url, use_container_width=True)
+                            st.divider()
                 else:
                     st.warning("No jobs found on Naukri. Try different keywords!")
             
             with tab3:
-                if indeed_jobs:
+                if indeed_jobs and len(indeed_jobs) > 0:
                     for idx, job in enumerate(indeed_jobs[:15]):
-                        st.markdown(f"""
-                        <div class='job-card-3d' style='animation-delay: {idx * 0.1}s'>
-                            <div style='display: flex; justify-content: space-between; align-items: center;'>
-                                <h3 style='color: #0033a0;'>{job.get('positionName', 'N/A')}</h3>
-                                <span style='background: #0033a0; color: white; padding: 5px 10px; border-radius: 10px; font-size: 12px;'>Indeed</span>
+                        title = get_job_field(job, 'positionName', 'title', 'jobTitle')
+                        company = get_job_field(job, 'company', 'companyName', 'employer')
+                        location = get_job_field(job, 'location', 'jobLocation', 'city')
+                        job_url = get_job_field(job, 'url', 'link', 'jobUrl')
+                        salary = get_job_field(job, 'salary', 'salaryRange', 'compensation')
+                        
+                        # Display job card
+                        with st.container():
+                            st.markdown(f"""
+                            <div class='job-card-3d' style='animation-delay: {idx * 0.1}s; padding: 20px; border-radius: 15px; background: white; margin-bottom: 15px;'>
+                                <div style='display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;'>
+                                    <h3 style='color: #0033a0; margin: 0;'>{title}</h3>
+                                    <span style='background: #0033a0; color: white; padding: 5px 10px; border-radius: 10px; font-size: 12px;'>Indeed</span>
+                                </div>
+                                <p><strong>🏢 Company:</strong> {company}</p>
+                                <p><strong>📍 Location:</strong> {location}</p>
+                                {f'<p><strong>💰 Salary:</strong> {salary}</p>' if salary and salary != "N/A" else ''}
                             </div>
-                            <p><strong>🏢 Company:</strong> {job.get('company', 'N/A')}</p>
-                            <p><strong>📍 Location:</strong> {job.get('location', 'N/A')}</p>
-                            <p><strong>💰 Salary:</strong> {job.get('salary', 'Not specified')}</p>
-                            <a href="{job.get('url', '#')}" target="_blank">
-                                <button class='neon-button' style='width: auto; padding: 8px 20px; margin-top: 10px;'>
-                                    Apply Now →
-                                </button>
-                            </a>
-                        </div>
-                        """, unsafe_allow_html=True)
+                            """, unsafe_allow_html=True)
+                            
+                            # Use Streamlit's native link button
+                            if job_url and job_url != "N/A":
+                                st.link_button("🔗 Apply Now →", job_url, use_container_width=True)
+                            st.divider()
                 else:
                     st.warning("No jobs found on Indeed. Try different keywords!")
     else:
